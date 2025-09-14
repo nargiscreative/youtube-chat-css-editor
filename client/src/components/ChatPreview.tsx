@@ -110,8 +110,7 @@ export default function ChatPreview({
                 author-type={msg.authorType}
                 data-testid={`message-${msg.id}`}
                 style={{ 
-                  marginTop: '-25px',
-                  marginBottom: '-10px'
+                  marginBottom: '8px'
                 }}
               >
                 <div id="content">
