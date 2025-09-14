@@ -159,6 +159,7 @@ export default function CSSEditor({ value, onChange, className = '' }: CSSEditor
       const result = validateCSS(newValue);
       setValidationResult(result);
       setShowValidation(result.errors.length > 0 || result.warnings.length > 0);
+      console.log('CSS content updated, lines:', newValue.split('\n').length);
     }
   };
 
@@ -179,6 +180,10 @@ export default function CSSEditor({ value, onChange, className = '' }: CSSEditor
       reader.onload = (e) => {
         const content = e.target?.result as string;
         onChange(content);
+        // Update validation immediately
+        const result = validateCSS(content);
+        setValidationResult(result);
+        setShowValidation(result.errors.length > 0 || result.warnings.length > 0);
         console.log('CSS imported successfully');
       };
       reader.readAsText(file);
@@ -194,13 +199,80 @@ export default function CSSEditor({ value, onChange, className = '' }: CSSEditor
     const saved = localStorage.getItem('obs-chat-css');
     if (saved) {
       onChange(saved);
+      // Update validation immediately
+      const result = validateCSS(saved);
+      setValidationResult(result);
+      setShowValidation(result.errors.length > 0 || result.warnings.length > 0);
       console.log('CSS loaded from local storage');
     }
   };
 
   const handleReset = () => {
-    onChange('/* Reset CSS - Add your custom styles here */');
-    console.log('CSS reset to default');
+    const resetCSS = `/* OBS YouTube Chat - Minimal Base Styles */
+/* Add your custom styles here */
+
+:root {
+  --white: #FFFFFF;
+  --text-color: #FFFFFF;
+  --bg-color: rgba(0, 0, 0, 0.1);
+}
+
+#contents.yt-live-chat-item-list-renderer {
+  font-family: 'Arial', sans-serif;
+  font-size: 18px;
+  color: var(--text-color);
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+#items.yt-live-chat-item-list-renderer {
+  height: 100%;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+yt-live-chat-text-message-renderer {
+  margin-bottom: 8px;
+}
+
+yt-live-chat-text-message-renderer #content {
+  background: var(--bg-color) !important;
+  padding: 8px 12px;
+  border-radius: 4px;
+  margin: 4px 0;
+}
+
+yt-live-chat-text-message-renderer #author-name {
+  color: var(--text-color);
+  font-weight: bold;
+  margin-right: 8px;
+}
+
+#message {
+  color: var(--text-color);
+}
+
+/* Role-specific styles */
+yt-live-chat-text-message-renderer[author-type="member"] #author-name {
+  color: #00FF00;
+}
+
+yt-live-chat-text-message-renderer[author-type="moderator"] #author-name {
+  color: #5E84F1;
+}
+
+yt-live-chat-text-message-renderer[author-type="owner"] #author-name {
+  color: #FFD700;
+}`;
+    onChange(resetCSS);
+    // Clear validation immediately
+    const result = validateCSS(resetCSS);
+    setValidationResult(result);
+    setShowValidation(result.errors.length > 0 || result.warnings.length > 0);
+    console.log('CSS reset to minimal working styles');
   };
 
   return (

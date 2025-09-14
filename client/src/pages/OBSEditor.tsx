@@ -71,8 +71,7 @@ img {
 }
 
 yt-live-chat-text-message-renderer {
-  margin-top: -25px;
-  margin-bottom: -10px;
+  margin-bottom: 8px;
 }
 
 /* --- M E S S A G E S --- */

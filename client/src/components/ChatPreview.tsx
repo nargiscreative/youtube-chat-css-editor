@@ -31,6 +31,7 @@ export default function ChatPreview({
   useEffect(() => {
     if (styleRef.current) {
       styleRef.current.textContent = cssContent;
+      console.log('CSS applied to preview, length:', cssContent.length, 'lines:', cssContent.split('\n').length);
     }
   }, [cssContent]);
 
