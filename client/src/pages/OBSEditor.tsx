@@ -4,7 +4,8 @@ import AppHeader from '@/components/AppHeader';
 import SplitLayout from '@/components/SplitLayout';
 import CSSEditor from '@/components/CSSEditor';
 import ChatPreview from '@/components/ChatPreview';
-import { generateMockMessages, getRandomMessage } from '@/data/mockChatData';
+import YouTubeSetup from '@/components/YouTubeSetup';
+import { getSampleMessages, getTestMessageVariety } from '@/data/sampleChatData';
 import type { ChatMessage } from '@/components/ChatPreview';
 
 // Default CSS from the user's uploaded file
@@ -164,20 +165,10 @@ yt-live-chat-text-message-renderer[author-type="owner"] yt-live-chat-author-chip
 
 export default function OBSEditor() {
   const [cssContent, setCssContent] = useState(DEFAULT_CSS);
-  const [messages, setMessages] = useState<ChatMessage[]>(generateMockMessages());
+  const [messages, setMessages] = useState<ChatMessage[]>(getSampleMessages());
   const [isDark, setIsDark] = useState(true);
-  const [isAutoGenerating, setIsAutoGenerating] = useState(false);
+  const [connectedStreamId, setConnectedStreamId] = useState<string | null>(null);
 
-  // Auto-generate new messages every few seconds for demo //TODO: remove mock functionality
-  useEffect(() => {
-    if (!isAutoGenerating) return;
-    
-    const interval = setInterval(() => {
-      setMessages(prev => [...prev.slice(-7), getRandomMessage()]); // Keep last 8 messages
-    }, 3000);
-
-    return () => clearInterval(interval);
-  }, [isAutoGenerating]);
 
   // Apply dark mode class to document
   useEffect(() => {
@@ -194,13 +185,19 @@ export default function OBSEditor() {
   };
 
   const handleRefreshMessages = () => {
-    setMessages(generateMockMessages());
-    console.log('Messages refreshed');
+    setMessages(getSampleMessages());
+    console.log('Sample messages refreshed');
   };
 
-  const toggleAutoGenerate = () => {
-    setIsAutoGenerating(!isAutoGenerating);
-    console.log('Auto-generate messages:', !isAutoGenerating);
+  const handleLoadTestMessages = () => {
+    setMessages(getTestMessageVariety());
+    console.log('Test message variety loaded');
+  };
+
+  const handleStreamConnect = (streamId: string) => {
+    setConnectedStreamId(streamId);
+    console.log('Connected to YouTube stream:', streamId);
+    // In a real implementation, you would fetch live chat data here
   };
 
   const leftPanel = (
@@ -218,13 +215,14 @@ export default function OBSEditor() {
       <div className="flex items-center justify-between p-2 border-b bg-card">
         <span className="text-sm font-medium">Live Preview</span>
         <div className="flex gap-1">
+          <YouTubeSetup onStreamConnect={handleStreamConnect} />
           <Button 
             size="sm" 
-            variant={isAutoGenerating ? "default" : "outline"}
-            onClick={toggleAutoGenerate}
-            data-testid="button-auto-messages"
+            variant="outline"
+            onClick={handleLoadTestMessages}
+            data-testid="button-test-messages"
           >
-            {isAutoGenerating ? 'Stop Auto' : 'Auto Messages'}
+            Test Messages
           </Button>
         </div>
       </div>

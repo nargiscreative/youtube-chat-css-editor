@@ -1,12 +1,12 @@
 import { ChatMessage } from '@/components/ChatPreview';
 
-// Mock chat messages for preview //TODO: remove mock functionality
-export const generateMockMessages = (): ChatMessage[] => [
+// Sample chat messages for CSS preview and testing
+export const getSampleMessages = (): ChatMessage[] => [
   {
     id: '1',
     authorName: 'StreamViewer42',
     authorType: 'normal',
-    message: 'Great stream! Love the content 🔥',
+    message: 'Great stream! Love the content',
     timestamp: new Date(Date.now() - 5 * 60000)
   },
   {
@@ -41,7 +41,7 @@ export const generateMockMessages = (): ChatMessage[] => [
     id: '6',
     authorName: 'DiamondMember',
     authorType: 'member',
-    message: 'This new overlay looks sick! Great work',
+    message: 'This new overlay looks amazing! Great work',
     timestamp: new Date(Date.now() - 30000)
   },
   {
@@ -60,26 +60,21 @@ export const generateMockMessages = (): ChatMessage[] => [
   }
 ];
 
-export const getRandomMessage = (): ChatMessage => {
-  const names = [
-    'StreamFan2024', 'GamingGuru', 'ChatLurker', 'LiveViewer', 'StreamSniper',
-    'ContentConsumer', 'ViewerBot', 'TwitchMigrant', 'StreamNewbie', 'OldSchoolFan'
-  ];
-  
-  const messages = [
-    'This is awesome!', 'Great content as always', 'What game is this?',
-    'Love your streams!', 'Can you play that song again?', 'First time viewer here',
-    'Notification squad!', 'Stream quality is perfect', 'How long have you been streaming?',
-    'Your setup looks incredible'
-  ];
-
-  const types: Array<'normal' | 'member' | 'moderator' | 'owner'> = ['normal', 'normal', 'normal', 'member', 'moderator'];
-  
+// Create a new sample message with current timestamp
+export const createSampleMessage = (authorName: string, message: string, authorType: 'normal' | 'member' | 'moderator' | 'owner' = 'normal'): ChatMessage => {
   return {
     id: Date.now().toString() + Math.random(),
-    authorName: names[Math.floor(Math.random() * names.length)],
-    authorType: types[Math.floor(Math.random() * types.length)],
-    message: messages[Math.floor(Math.random() * messages.length)],
+    authorName,
+    authorType,
+    message,
     timestamp: new Date()
   };
 };
+
+// Get a variety of message types for testing
+export const getTestMessageVariety = (): ChatMessage[] => [
+  createSampleMessage('NormalViewer', 'This looks amazing!', 'normal'),
+  createSampleMessage('ChannelMember', 'Long time member here, love the updates', 'member'),
+  createSampleMessage('ChatMod', 'Welcome to the stream everyone!', 'moderator'),
+  createSampleMessage('StreamOwner', 'Thanks for all the support!', 'owner')
+];

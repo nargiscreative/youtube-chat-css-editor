@@ -1,5 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Monitor, Github, Palette, Settings } from 'lucide-react';
+import OBSGuide from './OBSGuide';
+import SettingsModal from './SettingsModal';
 
 interface AppHeaderProps {
   onToggleTheme?: () => void;
@@ -12,15 +14,7 @@ export default function AppHeader({ onToggleTheme, className = '' }: AppHeaderPr
     // In a real app, this would open the GitHub repo
   };
 
-  const handleOBSGuide = () => {
-    console.log('OBS setup guide clicked');
-    // In a real app, this would show help/documentation
-  };
 
-  const handleSettings = () => {
-    console.log('Settings clicked');
-    // In a real app, this would open settings modal
-  };
 
   return (
     <header className={`flex items-center justify-between p-4 border-b bg-card ${className}`}>
@@ -37,15 +31,7 @@ export default function AppHeader({ onToggleTheme, className = '' }: AppHeaderPr
       </div>
 
       <div className="flex items-center gap-2">
-        <Button 
-          size="sm" 
-          variant="outline" 
-          onClick={handleOBSGuide}
-          data-testid="button-obs-guide"
-        >
-          <Monitor className="w-3 h-3 mr-1" />
-          OBS Setup
-        </Button>
+        <OBSGuide />
         
         <Button 
           size="sm" 
@@ -57,14 +43,7 @@ export default function AppHeader({ onToggleTheme, className = '' }: AppHeaderPr
           GitHub
         </Button>
         
-        <Button 
-          size="sm" 
-          variant="outline" 
-          onClick={handleSettings}
-          data-testid="button-settings"
-        >
-          <Settings className="w-3 h-3" />
-        </Button>
+        <SettingsModal />
         
         <Button 
           size="sm" 

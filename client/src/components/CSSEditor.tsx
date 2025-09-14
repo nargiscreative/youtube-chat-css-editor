@@ -2,8 +2,24 @@ import { useState, useRef, useEffect } from 'react';
 import MonacoEditor from '@monaco-editor/react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Download, Upload, RotateCcw, Save } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Download, Upload, RotateCcw, Save, AlertCircle, CheckCircle, AlertTriangle } from 'lucide-react';
 import { saveAs } from 'file-saver';
+import TemplateSelector from './TemplateSelector';
+
+interface CSSError {
+  line: number;
+  message: string;
+  type: 'error' | 'warning';
+  suggestion?: string;
+}
+
+interface CSSValidationResult {
+  isValid: boolean;
+  errors: CSSError[];
+  warnings: CSSError[];
+}
 
 interface CSSEditorProps {
   value: string;
@@ -12,21 +28,137 @@ interface CSSEditorProps {
 }
 
 export default function CSSEditor({ value, onChange, className = '' }: CSSEditorProps) {
-  const [isValidCSS, setIsValidCSS] = useState(true);
+  const [validationResult, setValidationResult] = useState<CSSValidationResult>({
+    isValid: true,
+    errors: [],
+    warnings: []
+  });
+  const [showValidation, setShowValidation] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  const validateCSS = (cssContent: string): CSSValidationResult => {
+    const errors: CSSError[] = [];
+    const warnings: CSSError[] = [];
+    
+    const lines = cssContent.split('\n');
+    
+    // Track braces
+    let braceCount = 0;
+    let inComment = false;
+    
+    lines.forEach((line, lineIndex) => {
+      const lineNum = lineIndex + 1;
+      const trimmedLine = line.trim();
+      
+      // Skip empty lines
+      if (!trimmedLine) return;
+      
+      // Handle comments
+      if (trimmedLine.includes('/*')) {
+        inComment = true;
+      }
+      if (trimmedLine.includes('*/')) {
+        inComment = false;
+        return;
+      }
+      if (inComment) return;
+      
+      // Count braces
+      const openBraces = (line.match(/\{/g) || []).length;
+      const closeBraces = (line.match(/\}/g) || []).length;
+      braceCount += openBraces - closeBraces;
+      
+      // Check for common CSS errors
+      
+      // Missing semicolon (basic check)
+      if (trimmedLine.includes(':') && !trimmedLine.endsWith(';') && 
+          !trimmedLine.endsWith('{') && !trimmedLine.endsWith('}') &&
+          !trimmedLine.startsWith('@') && !trimmedLine.includes('/*')) {
+        warnings.push({
+          line: lineNum,
+          message: 'Missing semicolon at end of declaration',
+          type: 'warning',
+          suggestion: `Add a semicolon at the end: ${trimmedLine};`
+        });
+      }
+      
+      // Invalid property format
+      if (trimmedLine.includes(':') && !trimmedLine.startsWith('@')) {
+        const parts = trimmedLine.split(':');
+        if (parts.length >= 2) {
+          const property = parts[0].trim();
+          const value = parts.slice(1).join(':').trim();
+          
+          // Check for invalid characters in property names
+          if (property && !/^[a-zA-Z-]+$/.test(property.replace(/^-+/, ''))) {
+            errors.push({
+              line: lineNum,
+              message: `Invalid property name: ${property}`,
+              type: 'error',
+              suggestion: 'Property names should only contain letters and hyphens'
+            });
+          }
+          
+          // Check for empty values
+          if (!value.replace(/[;}]/g, '').trim()) {
+            warnings.push({
+              line: lineNum,
+              message: 'Empty property value',
+              type: 'warning'
+            });
+          }
+        }
+      }
+      
+      // Check for unclosed strings
+      const quotes = (line.match(/"/g) || []).length;
+      const singleQuotes = (line.match(/'/g) || []).length;
+      if (quotes % 2 !== 0 || singleQuotes % 2 !== 0) {
+        errors.push({
+          line: lineNum,
+          message: 'Unclosed string literal',
+          type: 'error',
+          suggestion: 'Make sure all quotes are properly closed'
+        });
+      }
+      
+      // Check for invalid selectors
+      if (trimmedLine.endsWith('{') && !trimmedLine.startsWith('@')) {
+        const selector = trimmedLine.slice(0, -1).trim();
+        if (selector && selector.includes('..')) {
+          warnings.push({
+            line: lineNum,
+            message: 'Double dots in selector might be unintentional',
+            type: 'warning',
+            suggestion: 'Check if you meant to use a single dot for class selectors'
+          });
+        }
+      }
+    });
+    
+    // Check for unmatched braces
+    if (braceCount !== 0) {
+      errors.push({
+        line: lines.length,
+        message: `Unmatched braces: ${braceCount > 0 ? 'missing closing brace(s)' : 'extra closing brace(s)'}`,
+        type: 'error',
+        suggestion: braceCount > 0 ? 'Add missing closing braces }' : 'Remove extra closing braces'
+      });
+    }
+    
+    return {
+      isValid: errors.length === 0,
+      errors,
+      warnings
+    };
+  };
 
   const handleEditorChange = (newValue: string | undefined) => {
     if (newValue !== undefined) {
       onChange(newValue);
-      // Basic CSS validation
-      try {
-        // Simple check for unclosed braces
-        const openBraces = (newValue.match(/\{/g) || []).length;
-        const closeBraces = (newValue.match(/\}/g) || []).length;
-        setIsValidCSS(openBraces === closeBraces);
-      } catch {
-        setIsValidCSS(false);
-      }
+      const result = validateCSS(newValue);
+      setValidationResult(result);
+      setShowValidation(result.errors.length > 0 || result.warnings.length > 0);
     }
   };
 
@@ -77,10 +209,28 @@ export default function CSSEditor({ value, onChange, className = '' }: CSSEditor
       <div className="flex items-center justify-between p-2 border-b gap-2 flex-wrap">
         <div className="flex items-center gap-2">
           <h3 className="font-mono text-sm font-medium" data-testid="text-editor-title">CSS Editor</h3>
-          <div className={`w-2 h-2 rounded-full ${isValidCSS ? 'bg-green-500' : 'bg-red-500'}`} 
-               data-testid={`status-${isValidCSS ? 'valid' : 'invalid'}`} />
+          <div className="flex items-center gap-2">
+            <div className={`w-2 h-2 rounded-full ${
+              validationResult.isValid 
+                ? 'bg-green-500' 
+                : validationResult.errors.length > 0 
+                ? 'bg-red-500' 
+                : 'bg-yellow-500'
+            }`} data-testid={`status-${validationResult.isValid ? 'valid' : 'invalid'}`} />
+            {validationResult.errors.length > 0 && (
+              <Badge variant="destructive" className="text-xs">
+                {validationResult.errors.length} error{validationResult.errors.length !== 1 ? 's' : ''}
+              </Badge>
+            )}
+            {validationResult.warnings.length > 0 && (
+              <Badge variant="outline" className="text-xs border-yellow-500 text-yellow-600">
+                {validationResult.warnings.length} warning{validationResult.warnings.length !== 1 ? 's' : ''}
+              </Badge>
+            )}
+          </div>
         </div>
         <div className="flex items-center gap-1">
+          <TemplateSelector onTemplateApply={onChange} />
           <Button size="sm" variant="outline" onClick={handleImportCSS} data-testid="button-import">
             <Upload className="w-3 h-3" />
             Import
@@ -101,6 +251,47 @@ export default function CSSEditor({ value, onChange, className = '' }: CSSEditor
           </Button>
         </div>
       </div>
+      
+      {/* Validation Results */}
+      {showValidation && (validationResult.errors.length > 0 || validationResult.warnings.length > 0) && (
+        <div className="border-b max-h-32 overflow-y-auto">
+          <div className="p-2 space-y-2">
+            {validationResult.errors.map((error, index) => (
+              <Alert key={`error-${index}`} variant="destructive" className="py-2">
+                <AlertCircle className="h-3 w-3" />
+                <AlertDescription className="text-xs">
+                  <strong>Line {error.line}:</strong> {error.message}
+                  {error.suggestion && (
+                    <div className="text-muted-foreground mt-1">💡 {error.suggestion}</div>
+                  )}
+                </AlertDescription>
+              </Alert>
+            ))}
+            {validationResult.warnings.map((warning, index) => (
+              <Alert key={`warning-${index}`} className="py-2 border-yellow-500">
+                <AlertTriangle className="h-3 w-3 text-yellow-600" />
+                <AlertDescription className="text-xs">
+                  <strong>Line {warning.line}:</strong> {warning.message}
+                  {warning.suggestion && (
+                    <div className="text-muted-foreground mt-1">💡 {warning.suggestion}</div>
+                  )}
+                </AlertDescription>
+              </Alert>
+            ))}
+            <div className="flex justify-end">
+              <Button 
+                size="sm" 
+                variant="ghost" 
+                onClick={() => setShowValidation(false)}
+                className="text-xs"
+                data-testid="button-hide-validation"
+              >
+                Hide
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Editor */}
       <div className="flex-1 min-h-0">
@@ -123,6 +314,8 @@ export default function CSSEditor({ value, onChange, className = '' }: CSSEditor
             autoIndent: 'advanced',
             formatOnPaste: true,
             formatOnType: true,
+            scrollBeyondLastLine: false,
+            renderValidationDecorations: 'on',
           }}
         />
       </div>
