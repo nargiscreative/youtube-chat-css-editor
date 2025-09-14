@@ -76,7 +76,7 @@ export default function ChatPreview({
         <style ref={styleRef} />
         
         {/* YouTube Chat Container */}
-        <div 
+        <yt-live-chat-item-list-renderer 
           id="contents" 
           className="yt-live-chat-item-list-renderer"
           style={{ 
@@ -90,7 +90,7 @@ export default function ChatPreview({
           }}
           data-testid="container-chat"
         >
-          <div 
+          <yt-live-chat-item-list-renderer 
             id="items" 
             className="yt-live-chat-item-list-renderer"
             style={{
@@ -105,25 +105,24 @@ export default function ChatPreview({
             }}
           >
             {messages.map((msg) => (
-              <div 
+              <yt-live-chat-text-message-renderer
                 key={msg.id}
-                className="yt-live-chat-text-message-renderer"
-                author-type={msg.authorType}
+                {...{ 'author-type': msg.authorType }}
                 data-testid={`message-${msg.id}`}
                 style={{ 
                   marginBottom: '8px'
                 }}
               >
                 <div id="content">
-                  <div className="yt-live-chat-author-chip">
+                  <yt-live-chat-author-chip>
                     <span id="author-name">{msg.authorName}</span>
-                  </div>
+                  </yt-live-chat-author-chip>
                   <div id="message">{msg.message}</div>
                 </div>
-              </div>
+              </yt-live-chat-text-message-renderer>
             ))}
-          </div>
-        </div>
+          </yt-live-chat-item-list-renderer>
+        </yt-live-chat-item-list-renderer>
 
         {/* CSS injection style */}
         <style>{`

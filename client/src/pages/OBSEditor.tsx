@@ -212,6 +212,44 @@ yt-live-chat-text-message-renderer[author-type="member"] #message {
 
 yt-live-chat-author-badge-renderer #image, yt-live-chat-text-message-renderer[author-type="owner"] yt-live-chat-author-badge-renderer[type="member"] {
   display: none !important;
+}
+
+/* --- M O D E R A T O R S --- */
+
+yt-live-chat-text-message-renderer[author-type="moderator"] #content {
+  background: var(--purple-gradient) !important;
+  border-color: var(--purple);
+}
+
+yt-live-chat-text-message-renderer[author-type="moderator"] yt-live-chat-author-chip {
+  background: var(--black) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="moderator"] #author-name {
+  color: var(--purple) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="moderator"] #message {
+  color: var(--white) !important;
+}
+
+/* --- O W N E R S --- */
+
+yt-live-chat-text-message-renderer[author-type="owner"] #content {
+  background: var(--gold-gradient) !important;
+  border-color: var(--gold);
+}
+
+yt-live-chat-text-message-renderer[author-type="owner"] yt-live-chat-author-chip {
+  background: var(--black) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="owner"] #author-name {
+  color: var(--gold) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="owner"] #message {
+  color: var(--black) !important;
 }`;
 
 
