@@ -250,6 +250,44 @@ yt-live-chat-text-message-renderer[author-type="owner"] #author-name {
 
 yt-live-chat-text-message-renderer[author-type="owner"] #message {
   color: var(--black) !important;
+}
+
+/* --- MEMBERSHIP ALERTS --- */
+
+yt-live-chat-text-message-renderer[author-type="membership-alert"] #content {
+  background: var(--alert-gradient) !important;
+  border-color: var(--blue);
+}
+
+yt-live-chat-text-message-renderer[author-type="membership-alert"] yt-live-chat-author-chip {
+  background: var(--blue-gradient) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="membership-alert"] #author-name {
+  color: var(--black) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="membership-alert"] #message {
+  color: var(--black) !important;
+}
+
+/* --- TIP ALERTS --- */
+
+yt-live-chat-text-message-renderer[author-type="tip-alert"] #content {
+  background: var(--gold-gradient) !important;
+  border-color: var(--gold);
+}
+
+yt-live-chat-text-message-renderer[author-type="tip-alert"] yt-live-chat-author-chip {
+  background: var(--black) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="tip-alert"] #author-name {
+  color: var(--gold) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="tip-alert"] #message {
+  color: var(--black) !important;
 }`;
 
 

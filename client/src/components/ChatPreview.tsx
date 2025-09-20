@@ -6,7 +6,7 @@ import { RefreshCw, Maximize } from 'lucide-react';
 export interface ChatMessage {
   id: string;
   authorName: string;
-  authorType: 'normal' | 'member' | 'moderator' | 'owner';
+  authorType: 'normal' | 'member' | 'moderator' | 'owner' | 'membership-alert' | 'tip-alert';
   message: string;
   timestamp: Date;
 }

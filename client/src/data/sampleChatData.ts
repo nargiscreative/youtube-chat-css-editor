@@ -61,7 +61,7 @@ export const getSampleMessages = (): ChatMessage[] => [
 ];
 
 // Create a new sample message with current timestamp
-export const createSampleMessage = (authorName: string, message: string, authorType: 'normal' | 'member' | 'moderator' | 'owner' = 'normal'): ChatMessage => {
+export const createSampleMessage = (authorName: string, message: string, authorType: 'normal' | 'member' | 'moderator' | 'owner' | 'membership-alert' | 'tip-alert' = 'normal'): ChatMessage => {
   return {
     id: Date.now().toString() + Math.random(),
     authorName,
@@ -76,5 +76,8 @@ export const getTestMessageVariety = (): ChatMessage[] => [
   createSampleMessage('NormalViewer', 'This looks amazing!', 'normal'),
   createSampleMessage('ChannelMember', 'Long time member here, love the updates', 'member'),
   createSampleMessage('ChatMod', 'Welcome to the stream everyone!', 'moderator'),
-  createSampleMessage('StreamOwner', 'Thanks for all the support!', 'owner')
+  createSampleMessage('StreamOwner', 'Thanks for all the support!', 'owner'),
+  createSampleMessage('NewMember2024', 'Welcome to the channel! NewMember2024 just became a member!', 'membership-alert'),
+  createSampleMessage('StreamerSupporter', 'Thank you StreamerSupporter for the $5.00 tip! "Keep up the great content!"', 'tip-alert'),
+  createSampleMessage('VIPSupporter', 'VIPSupporter has been a member for 6 months! Thank you for your support!', 'membership-alert')
 ];
