@@ -71,7 +71,7 @@ export const createSampleMessage = (authorName: string, message: string, authorT
   };
 };
 
-// Get a variety of message types for testing
+// Get a variety of message types for testing including YouTube alert types
 export const getTestMessageVariety = (): ChatMessage[] => [
   createSampleMessage('NormalViewer', 'This looks amazing!', 'normal'),
   createSampleMessage('ChannelMember', 'Long time member here, love the updates', 'member'),
@@ -79,5 +79,7 @@ export const getTestMessageVariety = (): ChatMessage[] => [
   createSampleMessage('StreamOwner', 'Thanks for all the support!', 'owner'),
   createSampleMessage('NewMember2024', 'Welcome to the channel! NewMember2024 just became a member!', 'membership-alert'),
   createSampleMessage('StreamerSupporter', 'Thank you StreamerSupporter for the $5.00 tip! "Keep up the great content!"', 'tip-alert'),
-  createSampleMessage('VIPSupporter', 'VIPSupporter has been a member for 6 months! Thank you for your support!', 'membership-alert')
+  createSampleMessage('VIPSupporter', 'VIPSupporter has been a member for 6 months! Thank you for your support!', 'membership-alert'),
+  createSampleMessage('DonationAlert', 'Thank you for the $25.00 donation! "Amazing stream as always!"', 'tip-alert'),
+  createSampleMessage('MembershipGift', 'Someone gifted 5 memberships to the community!', 'membership-alert')
 ];
