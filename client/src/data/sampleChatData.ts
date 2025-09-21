@@ -61,25 +61,64 @@ export const getSampleMessages = (): ChatMessage[] => [
 ];
 
 // Create a new sample message with current timestamp
-export const createSampleMessage = (authorName: string, message: string, authorType: 'normal' | 'member' | 'moderator' | 'owner' | 'membership-alert' | 'tip-alert' = 'normal'): ChatMessage => {
+export const createSampleMessage = (
+  authorName: string, 
+  message: string, 
+  authorType: 'normal' | 'member' | 'moderator' | 'owner' | 'membership-alert' | 'tip-alert' = 'normal',
+  options?: {
+    kind?: 'text' | 'membershipAlert' | 'paidMessage' | 'sponsorshipHeader';
+    amount?: number;
+    roles?: string[];
+  }
+): ChatMessage => {
   return {
     id: Date.now().toString() + Math.random(),
     authorName,
     authorType,
     message,
-    timestamp: new Date()
+    timestamp: new Date(),
+    kind: options?.kind,
+    amount: options?.amount,
+    roles: options?.roles
   };
 };
 
 // Get a variety of message types for testing including YouTube alert types
 export const getTestMessageVariety = (): ChatMessage[] => [
+  // Regular text messages
   createSampleMessage('NormalViewer', 'This looks amazing!', 'normal'),
-  createSampleMessage('ChannelMember', 'Long time member here, love the updates', 'member'),
-  createSampleMessage('ChatMod', 'Welcome to the stream everyone!', 'moderator'),
-  createSampleMessage('StreamOwner', 'Thanks for all the support!', 'owner'),
-  createSampleMessage('NewMember2024', 'Welcome to the channel! NewMember2024 just became a member!', 'membership-alert'),
-  createSampleMessage('StreamerSupporter', 'Thank you StreamerSupporter for the $5.00 tip! "Keep up the great content!"', 'tip-alert'),
-  createSampleMessage('VIPSupporter', 'VIPSupporter has been a member for 6 months! Thank you for your support!', 'membership-alert'),
-  createSampleMessage('DonationAlert', 'Thank you for the $25.00 donation! "Amazing stream as always!"', 'tip-alert'),
-  createSampleMessage('MembershipGift', 'Someone gifted 5 memberships to the community!', 'membership-alert')
+  createSampleMessage('ChannelMember', 'Long time member here, love the updates', 'member', { roles: ['MEMBER'] }),
+  createSampleMessage('ChatMod', 'Welcome to the stream everyone!', 'moderator', { roles: ['MODERATOR'] }),
+  createSampleMessage('StreamOwner', 'Thanks for all the support!', 'owner', { roles: ['OWNER'] }),
+  
+  // Membership alerts with roles
+  createSampleMessage('NewMember2024', 'Welcome to the channel! NewMember2024 just became a member!', 'membership-alert', {
+    kind: 'membershipAlert',
+    roles: ['NEW MEMBER']
+  }),
+  createSampleMessage('VIPSupporter', 'VIPSupporter has been a member for 6 months! Thank you for your support!', 'membership-alert', {
+    kind: 'membershipAlert', 
+    roles: ['MEMBER']
+  }),
+  createSampleMessage('MembershipGift', 'Someone gifted 5 memberships to the community!', 'membership-alert', {
+    kind: 'sponsorshipHeader',
+    roles: ['ADMIN']
+  }),
+  
+  // Paid messages/tips with amounts
+  createSampleMessage('StreamerSupporter', 'Keep up the great content!', 'tip-alert', {
+    kind: 'paidMessage',
+    amount: 5.00,
+    roles: ['VIP USER']
+  }),
+  createSampleMessage('DonationAlert', 'Amazing stream as always!', 'tip-alert', {
+    kind: 'paidMessage',
+    amount: 25.00,
+    roles: ['SUBSCRIBER']
+  }),
+  createSampleMessage('HANA', 'Thanks for the support!', 'tip-alert', {
+    kind: 'paidMessage',
+    amount: 50.00,
+    roles: ['FOLLOWER']
+  })
 ];
