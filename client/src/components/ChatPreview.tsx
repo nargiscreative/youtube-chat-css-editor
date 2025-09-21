@@ -131,7 +131,7 @@ export default function ChatPreview({
                     style={{ marginBottom: '8px', position: 'relative' }}
                   >
                     <ytd-sponsorships-live-chat-header-renderer>
-                      <div id="header">
+                      <div id="header" className="ytd-sponsorships-live-chat-header-renderer">
                         <div id="card">
                           <yt-live-chat-author-chip>
                             <span id="author-name">{msg.authorName}</span>
@@ -152,7 +152,7 @@ export default function ChatPreview({
                     style={{ marginBottom: '8px', position: 'relative' }}
                   >
                     <div id="card">
-                      <div id="header">
+                      <div id="header" className="yt-live-chat-paid-message-renderer">
                         <div id="purchase-amount-column">
                           <yt-formatted-string data-testid="text-amount">
                             ${msg.amount || 0}
@@ -178,7 +178,7 @@ export default function ChatPreview({
                     data-testid={`message-${msg.id}`}
                     style={{ marginBottom: '8px', position: 'relative' }}
                   >
-                    <div id="header">
+                    <div id="header" className="ytd-sponsorships-live-chat-header-renderer">
                       <div id="card">
                         <yt-live-chat-author-chip>
                           <span id="author-name">{msg.authorName}</span>
