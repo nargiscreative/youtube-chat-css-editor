@@ -121,17 +121,6 @@ export default function ChatPreview({
           >
             {messages.map((msg) => {
               const kind = msg.kind || 'text';
-              
-              // Render role badges if present
-              const roleBadges = msg.roles && msg.roles.length > 0 ? (
-                <div className="role-strip" style={{ position: 'absolute', top: '-36px', width: '100%', display: 'flex', gap: '6px', justifyContent: 'center', zIndex: 10 }}>
-                  {msg.roles.map((role, idx) => (
-                    <span key={idx} className="role-badge" data-role={role} style={{ fontSize: '11px', fontWeight: 'bold', padding: '2px 8px', borderRadius: '12px', backgroundColor: 'rgba(0,0,0,0.7)', color: '#fff' }}>
-                      {role}
-                    </span>
-                  ))}
-                </div>
-              ) : null;
 
               // Render different structures based on message kind
               if (kind === 'membershipAlert') {
@@ -141,13 +130,14 @@ export default function ChatPreview({
                     data-testid={`message-${msg.id}`}
                     style={{ marginBottom: '8px', position: 'relative' }}
                   >
-                    {roleBadges}
-                    <ytd-sponsorships-live-chat-header-renderer id="header">
-                      <div id="card">
-                        <yt-live-chat-author-chip>
-                          <span id="author-name">{msg.authorName}</span>
-                        </yt-live-chat-author-chip>
-                        <div id="message">{msg.message}</div>
+                    <ytd-sponsorships-live-chat-header-renderer>
+                      <div id="header">
+                        <div id="card">
+                          <yt-live-chat-author-chip>
+                            <span id="author-name">{msg.authorName}</span>
+                          </yt-live-chat-author-chip>
+                          <div id="message">{msg.message}</div>
+                        </div>
                       </div>
                     </ytd-sponsorships-live-chat-header-renderer>
                   </yt-live-chat-membership-item-renderer>
@@ -161,12 +151,13 @@ export default function ChatPreview({
                     data-testid={`message-${msg.id}`}
                     style={{ marginBottom: '8px', position: 'relative' }}
                   >
-                    {roleBadges}
-                    <div id="header" className="yt-live-chat-paid-message-renderer">
-                      <div id="purchase-amount-column">
-                        <yt-formatted-string data-testid="text-amount">
-                          ${msg.amount || 0}
-                        </yt-formatted-string>
+                    <div id="card">
+                      <div id="header">
+                        <div id="purchase-amount-column">
+                          <yt-formatted-string data-testid="text-amount">
+                            ${msg.amount || 0}
+                          </yt-formatted-string>
+                        </div>
                       </div>
                       <div id="content">
                         <yt-live-chat-author-chip>
@@ -183,17 +174,17 @@ export default function ChatPreview({
                 return (
                   <ytd-sponsorships-live-chat-header-renderer
                     key={msg.id}
-                    id="header"
                     className="ytd-sponsorships-live-chat-header-renderer"
                     data-testid={`message-${msg.id}`}
                     style={{ marginBottom: '8px', position: 'relative' }}
                   >
-                    {roleBadges}
-                    <div id="card">
-                      <yt-live-chat-author-chip>
-                        <span id="author-name">{msg.authorName}</span>
-                      </yt-live-chat-author-chip>
-                      <div id="message">{msg.message}</div>
+                    <div id="header">
+                      <div id="card">
+                        <yt-live-chat-author-chip>
+                          <span id="author-name">{msg.authorName}</span>
+                        </yt-live-chat-author-chip>
+                        <div id="message">{msg.message}</div>
+                      </div>
                     </div>
                   </ytd-sponsorships-live-chat-header-renderer>
                 );
@@ -210,7 +201,6 @@ export default function ChatPreview({
                     position: 'relative'
                   }}
                 >
-                  {roleBadges}
                   <div id="content">
                     <yt-live-chat-author-chip>
                       <span id="author-name">{msg.authorName}</span>
